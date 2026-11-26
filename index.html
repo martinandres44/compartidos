@@ -25,12 +25,6 @@
     };
   </script>
 
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
-  <!-- Chart.js CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -52,12 +46,19 @@
     .toast-enter {
       animation: slideUpFade 0.25s ease-out forwards;
     }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-anim {
+      animation: spinSlow 0.9s linear infinite;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
   <!-- ==================== HEADER PRINCIPAL ==================== -->
-  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
 
@@ -65,7 +66,11 @@
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-900 via-blue-800 to-emerald-600 flex items-center justify-center text-white shadow-sm shrink-0">
-              <i data-lucide="wallet" class="w-5 h-5"></i>
+              <!-- Inline SVG Wallet -->
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+                <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+              </svg>
             </div>
             <div>
               <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight text-slate-900 dark:text-white">Gastos Compartidos &amp; Tarjetas</h1>
@@ -73,14 +78,17 @@
             </div>
           </div>
 
-          <!-- Botón Tema Mobile -->
+          <!-- Botones Rápidos Mobile -->
           <div class="flex items-center gap-2 lg:hidden">
             <button onclick="manualSync()" title="Sincronizar con Google Sheets" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <svg class="w-4 h-4 sync-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>
+              </svg>
             </button>
             <button onclick="toggleTheme()" title="Cambiar Modo Claro / Oscuro" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-              <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
-              <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+              <svg class="w-4 h-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <svg class="w-4 h-4 hidden dark:block text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
             </button>
           </div>
         </div>
@@ -89,42 +97,45 @@
         <div class="flex flex-wrap items-center gap-2">
           <!-- Indicador de Estado de Nube -->
           <button id="syncStatusPill" onclick="handleSyncPillClick()" title="Estado de sincronización con Google Sheets"
-            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border transition bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800">
-            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
-            <span id="syncStatusText">Cargando nube...</span>
+            class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border transition bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800 cursor-pointer">
+            <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="syncStatusText">Modo local</span>
           </button>
 
           <!-- Botón Sincronizar Manual (Desktop) -->
           <button id="btnManualSync" onclick="manualSync()" title="Sincronizar ahora con Google Sheets"
             class="hidden lg:inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-sm font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
-            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <svg class="w-4 h-4 sync-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+              <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>
+            </svg>
             <span>Sincronizar</span>
           </button>
 
           <!-- Selector de Mes -->
-          <div class="relative flex-1 sm:flex-none min-w-[180px]">
+          <div class="relative flex-1 sm:flex-none min-w-[185px]">
             <select id="monthSelector" onchange="selectMonth(this.value)" class="w-full appearance-none pl-3.5 pr-9 py-2.5 text-sm font-semibold rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
             </select>
-            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <svg class="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </div>
 
           <!-- Botón Nuevo Mes -->
           <button onclick="openNewMonthModal()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
-            <i data-lucide="plus" class="w-4 h-4"></i>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
             <span>Nuevo Mes</span>
           </button>
 
           <!-- Botón Copiar para WhatsApp -->
           <button onclick="copyWhatsAppSummary()" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex-1 sm:flex-none">
-            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
             <span>Copiar para WhatsApp</span>
           </button>
 
           <!-- Botón Tema Desktop -->
           <div class="hidden lg:flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">
             <button onclick="toggleTheme()" title="Cambiar Modo Claro / Oscuro" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-              <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
-              <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+              <svg class="w-4 h-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+              <svg class="w-4 h-4 hidden dark:block text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
             </button>
           </div>
         </div>
@@ -133,11 +144,11 @@
       <!-- Pestañas de Navegación -->
       <div class="flex items-center gap-1 mt-3 pt-2 border-t border-slate-100 dark:border-slate-800/80">
         <button id="tabBtnMonthly" onclick="switchTab('monthly')" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition">
-          <i data-lucide="calculator" class="w-4 h-4"></i>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
           <span>Liquidación Mensual</span>
         </button>
         <button id="tabBtnHistory" onclick="switchTab('history')" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition">
-          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
           <span>Histórico y Evolución</span>
           <span id="historyCountBadge" class="text-xs px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold">8</span>
         </button>
@@ -158,11 +169,11 @@
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Gastos Compartidos</span>
             <div class="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-              <i data-lucide="receipt" class="w-4 h-4"></i>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
             </div>
           </div>
-          <div id="kpiTotalDepto" class="mt-2.5 text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">$ 0,00</div>
-          <div id="kpiTotalDeptoSub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Martín $ 0,00 · Anita $ 0,00</div>
+          <div id="kpiTotalShared" class="mt-2.5 text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">$ 0,00</div>
+          <div id="kpiTotalSharedSub" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Martín $ 0,00 · Anita $ 0,00</div>
         </div>
 
         <!-- KPI 2: 50% Cada Uno -->
@@ -170,11 +181,11 @@
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">50% Cada Uno</span>
             <div class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center">
-              <i data-lucide="divide" class="w-4 h-4"></i>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="1"/><line x1="5" x2="19" y1="12" y2="12"/><circle cx="12" cy="18" r="1"/></svg>
             </div>
           </div>
           <div id="kpiHalfEach" class="mt-2.5 text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">$ 0,00</div>
-          <div id="kpiSaldoDeptoSub" class="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">Saldo Gastos Compartidos: $ 0,00</div>
+          <div id="kpiSaldoSharedSub" class="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">Saldo Gastos Compartidos: $ 0,00</div>
         </div>
 
         <!-- KPI 3: Saldo Neto Tarjetas -->
@@ -182,7 +193,7 @@
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Saldo Neto Tarjetas</span>
             <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <i data-lucide="credit-card" class="w-4 h-4"></i>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
             </div>
           </div>
           <div id="kpiNetoTC" class="mt-2.5 text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">$ 0,00</div>
@@ -196,7 +207,7 @@
             <span id="kpiStatusPill" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-200 border border-amber-400/30">Pendiente</span>
           </div>
           <div class="mt-2">
-            <div id="kpiVerdictWho" class="text-sm font-semibold text-slate-200">Martín transfiere a Anita</div>
+            <div id="kpiVerdictWho" class="text-sm font-semibold text-slate-200">Cuentas saldadas</div>
             <div id="kpiVerdictAmount" class="text-2xl font-extrabold tabular-nums text-white mt-0.5">$ 0,00</div>
           </div>
           <div id="kpiVerdictCarryover" class="mt-1 text-[11px] text-slate-300 truncate">Sin saldo arrastrado</div>
@@ -214,7 +225,7 @@
             <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Cargá todos los importes en positivo. Tocá el estado para alternar entre Pagado, Pendiente y No aplica.</p>
           </div>
           <button onclick="addExpenseRow()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white transition shrink-0">
-            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
             <span>Agregar gasto</span>
           </button>
         </div>
@@ -224,8 +235,8 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
-                <th class="py-3 px-4 w-[20%]">Concepto</th>
-                <th class="py-3 px-2.5 w-[15%]">Categoría</th>
+                <th class="py-3 px-4 w-[21%]">Concepto</th>
+                <th class="py-3 px-2.5 w-[14%]">Categoría</th>
                 <th class="py-3 px-2.5 w-[13%] text-right">Pagó Martín ($)</th>
                 <th class="py-3 px-2.5 w-[13%] text-right">Pagó Anita ($)</th>
                 <th class="py-3 px-2.5 w-[11%] text-right">Total Fila</th>
@@ -245,13 +256,13 @@
                 </td>
                 <td id="footTotalMartin" class="py-3.5 px-2.5 text-right tabular-nums text-blue-700 dark:text-blue-400">$ 0,00</td>
                 <td id="footTotalAnita" class="py-3.5 px-2.5 text-right tabular-nums text-emerald-700 dark:text-emerald-400">$ 0,00</td>
-                <td id="footTotalDepto" class="py-3.5 px-2.5 text-right tabular-nums text-slate-900 dark:text-white">$ 0,00</td>
+                <td id="footTotalShared" class="py-3.5 px-2.5 text-right tabular-nums text-slate-900 dark:text-white">$ 0,00</td>
                 <td colspan="3" class="py-3.5 px-3 text-right">
                   <div class="inline-flex flex-wrap items-center justify-end gap-2 text-xs">
                     <span class="px-2.5 py-1 rounded-lg bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200 tabular-nums">
                       50% c/u: <strong id="footHalfEach">$ 0,00</strong>
                     </span>
-                    <span id="footSaldoDeptoBadge" class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-200 tabular-nums">
+                    <span id="footSaldoSharedBadge" class="px-2.5 py-1 rounded-lg bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-200 tabular-nums">
                       Saldo Gastos Compartidos: $ 0,00
                     </span>
                   </div>
@@ -278,50 +289,11 @@
           </div>
           <div class="flex justify-between">
             <span class="text-slate-500 dark:text-slate-400">Total Gastos Compartidos (50% c/u):</span>
-            <span class="font-bold tabular-nums"><span id="mobTotalDepto">$ 0,00</span> (<span id="mobHalfEach">$ 0,00</span>)</span>
+            <span class="font-bold tabular-nums"><span id="mobTotalShared">$ 0,00</span> (<span id="mobHalfEach">$ 0,00</span>)</span>
           </div>
           <div class="pt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between font-bold text-slate-900 dark:text-white">
             <span>Saldo Gastos Compartidos:</span>
-            <span id="mobSaldoDepto" class="tabular-nums">$ 0,00</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- SECCIÓN 2: COMPENSACIÓN DE TARJETAS DE CRÉDITO (100% PERSONAL) -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
-        <div>
-          <div class="flex items-center gap-2.5">
-            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold">2</span>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Compensación de Tarjetas de Crédito (100% Personal)</h2>
-          </div>
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-
-        <!-- Lista Mobile / Tablet (< lg) -->
-        <div id="expensesMobileList" class="lg:hidden divide-y divide-slate-200 dark:divide-slate-800">
-          <!-- Tarjetas móviles generadas dinámicamente -->
-        </div>
-
-        <!-- Subtotales Mobile / Tablet (< lg) -->
-        <div class="lg:hidden p-4 bg-slate-50 dark:bg-slate-800/70 border-t border-slate-200 dark:border-slate-700 space-y-2 text-sm">
-          <div class="flex justify-between">
-            <span class="text-slate-500 dark:text-slate-400">Total Pagó Martín:</span>
-            <span id="mobTotalMartin" class="font-bold tabular-nums text-blue-700 dark:text-blue-400">$ 0,00</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500 dark:text-slate-400">Total Pagó Anita:</span>
-            <span id="mobTotalAnita" class="font-bold tabular-nums text-emerald-700 dark:text-emerald-400">$ 0,00</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-slate-500 dark:text-slate-400">Total Depto (50% c/u):</span>
-            <span class="font-bold tabular-nums"><span id="mobTotalDepto">$ 0,00</span> (<span id="mobHalfEach">$ 0,00</span>)</span>
-          </div>
-          <div class="pt-2 border-t border-slate-200 dark:border-slate-700 flex justify-between font-bold text-slate-900 dark:text-white">
-            <span>Saldo Depto:</span>
-            <span id="mobSaldoDepto" class="tabular-nums">$ 0,00</span>
+            <span id="mobSaldoShared" class="tabular-nums">$ 0,00</span>
           </div>
         </div>
       </div>
@@ -331,7 +303,7 @@
         <div>
           <div class="flex items-center gap-2.5">
             <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-bold">2</span>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Compensación de Extensiones de Tarjeta de Crédito (100% Personal)</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Compensación de Tarjetas de Crédito (100% Personal)</h2>
           </div>
           <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Consumos 100% personales hechos con la extensión del otro. Se compensan directamente sin dividir por dos.</p>
         </div>
@@ -347,7 +319,7 @@
                 <p class="text-xs font-medium text-rose-600 dark:text-rose-400 mt-0.5">Martín debe a Anita (resta al saldo de Martín)</p>
               </div>
               <div class="w-8 h-8 rounded-xl bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
               </div>
             </div>
             <div class="relative">
@@ -370,7 +342,7 @@
                 <p class="text-xs font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">Anita debe a Martín (suma al saldo de Martín)</p>
               </div>
               <div class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></svg>
               </div>
             </div>
             <div class="relative">
@@ -388,14 +360,14 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-center">
           <div>
             <label for="tcNoteInput" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Nota / comentario de tarjetas (opcional)</label>
-            <input id="tcNoteInput" type="text" placeholder="Ej: Incluido Cuota Teatro $ 67.800"
+            <input id="tcNoteInput" type="text" placeholder="Ej: Incluido Cuota Teatro $67.800"
               oninput="handleTCNote(this.value)"
               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-sm focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
           </div>
 
           <div class="rounded-xl p-3.5 bg-blue-50 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800/60 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              <i data-lucide="arrow-left-right" class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0"></i>
+              <svg class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
               <span id="tcNetBannerText" class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100">Neto tarjetas equilibrado</span>
             </div>
             <span id="tcNetBannerAmount" class="text-base font-extrabold tabular-nums text-blue-700 dark:text-blue-300 shrink-0">$ 0,00</span>
@@ -417,9 +389,9 @@
             <div class="py-3 first:pt-1 flex items-center justify-between gap-3">
               <div>
                 <div class="font-semibold text-slate-800 dark:text-slate-100">Saldo Gastos Compartidos (perspectiva Martín)</div>
-                <div id="stepDeptoDesc" class="text-xs text-slate-500 dark:text-slate-400">Pagó Martín vs. 50% correspondiente</div>
+                <div id="stepSharedDesc" class="text-xs text-slate-500 dark:text-slate-400">Pagó Martín vs. 50% correspondiente</div>
               </div>
-              <div id="stepDeptoAmount" class="font-bold tabular-nums text-base whitespace-nowrap">$ 0,00</div>
+              <div id="stepSharedAmount" class="font-bold tabular-nums text-base whitespace-nowrap">$ 0,00</div>
             </div>
 
             <!-- Paso 2: TC Martín en Anita (-) -->
@@ -508,8 +480,8 @@
 
             <div class="pt-2 border-t border-slate-200 dark:border-slate-700/80 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
               <span class="inline-flex items-center gap-1.5">
-                <i data-lucide="cloud" class="w-3.5 h-3.5 text-emerald-500"></i>
-                Sincronización automática con Google Sheets
+                <svg class="w-3.5 h-3.5 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+                Guardado local + Google Sheets
               </span>
               <button onclick="copyWhatsAppSummary()" class="font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
                 Copiar resumen →
@@ -528,9 +500,9 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Acumulado Gastos Compartidos</span>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Acumulado Compartido</span>
             <div class="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-              <i data-lucide="layers" class="w-4 h-4"></i>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
             </div>
           </div>
           <div id="histKpiTotal" class="mt-2.5 text-2xl font-extrabold tabular-nums">$ 0,00</div>
@@ -541,7 +513,7 @@
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Promedio Mensual</span>
             <div class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center">
-              <i data-lucide="trending-up" class="w-4 h-4"></i>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
             </div>
           </div>
           <div id="histKpiAvg" class="mt-2.5 text-2xl font-extrabold tabular-nums">$ 0,00</div>
@@ -552,7 +524,7 @@
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Pagó Martín</span>
             <div class="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-              <i data-lucide="user" class="w-4 h-4"></i>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             </div>
           </div>
           <div id="histKpiMartin" class="mt-2.5 text-2xl font-extrabold tabular-nums text-blue-700 dark:text-blue-400">$ 0,00</div>
@@ -563,7 +535,7 @@
           <div class="flex items-center justify-between">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Pagó Anita</span>
             <div class="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-              <i data-lucide="user" class="w-4 h-4"></i>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             </div>
           </div>
           <div id="histKpiAnita" class="mt-2.5 text-2xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-400">$ 0,00</div>
@@ -571,20 +543,26 @@
         </div>
       </div>
 
-      <!-- Gráfico de Barras Apiladas + Línea de Evolución -->
+      <!-- Gráfico Nativo SVG: Barras Apiladas Martín vs Anita -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div>
             <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Evolución Mensual de Gastos Compartidos</h3>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Comparativa de pagos de Martín vs. Anita y tendencia del gasto total mensual</p>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Comparativa apilada de pagos de Martín vs. Anita (tocá o pasá el mouse por una barra para ver el detalle)</p>
           </div>
-          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 self-start">
-            <button id="chartModeStacked" onclick="setChartMode('stacked')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition">Barras + Total</button>
-            <button id="chartModeLine" onclick="setChartMode('line')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition">Solo Evolución</button>
+          <div class="flex items-center gap-4 text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+              <span class="w-3 h-3 rounded bg-blue-600 inline-block"></span> Pagó Martín
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+              <span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Pagó Anita
+            </span>
           </div>
         </div>
-        <div class="relative h-72 sm:h-80 w-full">
-          <canvas id="historyChart"></canvas>
+        <div id="svgChartContainer" class="relative w-full overflow-x-auto">
+          <!-- SVG generado dinámicamente -->
+        </div>
+        <div id="chartTooltip" class="hidden mt-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs flex flex-wrap items-center justify-between gap-3">
         </div>
       </div>
 
@@ -599,16 +577,16 @@
           <!-- Botones de Respaldo -->
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="exportDataJSON()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
               <span>Exportar JSON</span>
             </button>
             <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition cursor-pointer">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
               <span>Importar JSON</span>
               <input id="importFileInput" type="file" accept=".json,application/json" onchange="importDataJSON(event)" class="hidden" />
             </label>
             <button onclick="confirmRestoreInitialData()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60 transition">
-              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
               <span>Restaurar datos iniciales</span>
             </button>
           </div>
@@ -648,7 +626,7 @@
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold">Crear Nuevo Mes</h3>
         <button onclick="closeNewMonthModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
-          <i data-lucide="x" class="w-5 h-5"></i>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
 
@@ -704,7 +682,7 @@
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-w-sm w-full p-5 sm:p-6 space-y-4">
       <div class="flex items-start gap-3">
         <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
         </div>
         <div>
           <h3 id="confirmTitle" class="text-base font-bold">¿Confirmar acción?</h3>
@@ -731,25 +709,379 @@
     // 1. CONSTANTES Y DATOS HISTÓRICOS PRECARGADOS (ABR-26 A NOV-26)
     // =========================================================================
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyXeEbY_yyi1aqzOD6aP4WjCtpx6HhQ8B3Zw3v4rb2EHqm-0_y7nkXAH0Wo4z2yPb5Q/exec';
-    const STORAGE_KEY = 'gastos_compartidos_v1';
+    const STORAGE_KEY = 'gastos_compartidos_v2';
     const THEME_KEY = 'gastos_compartidos_theme';
-// ... existing code ... -->
+
+    const CATEGORIES = [
+      'Expensas',
+      'Servicios',
+      'Personal doméstico',
+      'Seguros',
+      'Impuestos',
+      'Cementerio / Memorial',
+      'Legales / Otros'
+    ];
+
+    const MONTH_NAMES = {
+      '01': 'Enero', '02': 'Febrero', '03': 'Marzo', '04': 'Abril',
+      '05': 'Mayo', '06': 'Junio', '07': 'Julio', '08': 'Agosto',
+      '09': 'Septiembre', '10': 'Octubre', '11': 'Noviembre', '12': 'Diciembre'
+    };
+
+    const MONTH_SHORT = {
+      '01': 'Ene', '02': 'Feb', '03': 'Mar', '04': 'Abr',
+      '05': 'May', '06': 'Jun', '07': 'Jul', '08': 'Ago',
+      '09': 'Sep', '10': 'Oct', '11': 'Nov', '12': 'Dic'
+    };
+
+    const HABITUAL_ITEMS = [
+      { concept: 'Jardín de Paz - Expensa', category: 'Cementerio / Memorial' },
+      { concept: 'Julia + cargas sociales', category: 'Personal doméstico' },
+      { concept: 'AySA', category: 'Servicios' },
+      { concept: 'Edesur', category: 'Servicios' },
+      { concept: 'Seguro', category: 'Seguros' },
+      { concept: 'Patentes', category: 'Impuestos' },
+      { concept: 'Personal', category: 'Servicios' },
+      { concept: 'Metrogas', category: 'Servicios' },
+      { concept: 'Expensas', category: 'Expensas' }
+    ];
+
+    function getInitialState() {
+      return {
+        activeMonthId: '2026-11',
+        months: {
+          '2026-04': {
+            id: '2026-04',
+            label: 'Abril 2026',
+            shortLabel: 'Abr-26',
+            expenses: [
+              { id: '2604-1', concept: 'Edesur', category: 'Servicios', martin: 36601, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2604-2', concept: 'Metrogas', category: 'Servicios', martin: 128535.38, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2604-3', concept: 'AySA', category: 'Servicios', martin: 70459.13, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2604-4', concept: 'Julia + cargas sociales', category: 'Personal doméstico', martin: 246100, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2604-5', concept: 'Deuda Claro', category: 'Servicios', martin: 40300, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2604-6', concept: 'Personal', category: 'Servicios', martin: 81534, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2604-7', concept: 'Seguro Auto', category: 'Seguros', martin: 157142, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2604-8', concept: 'Jardín de Paz', category: 'Cementerio / Memorial', martin: 0, anita: 65500, status: 'Pagado', obs: '' },
+              { id: '2604-9', concept: 'Expensas', category: 'Expensas', martin: 0, anita: 942912.24, status: 'Pagado', obs: '' }
+            ],
+            tc: { martinOnAnita: 42500, anitaOnMartin: 171613, note: '' },
+            carryover: 0,
+            carryoverNote: '',
+            settlementStatus: 'Transferido',
+            transferDate: '2026-04-30',
+            monthNote: 'Martín debe 840 USD en Grabrfi a Anita'
+          },
+          '2026-05': {
+            id: '2026-05',
+            label: 'Mayo 2026',
+            shortLabel: 'May-26',
+            expenses: [
+              { id: '2605-1', concept: 'Memorial - Servicio', category: 'Cementerio / Memorial', martin: 2375000, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2605-2', concept: 'Jardín de Paz - Expensa', category: 'Cementerio / Memorial', martin: 0, anita: 66800, status: 'Pagado', obs: '' },
+              { id: '2605-3', concept: 'Julia', category: 'Personal doméstico', martin: 293300, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2605-4', concept: 'AySA', category: 'Servicios', martin: 22686.39, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2605-5', concept: 'Edesur', category: 'Servicios', martin: 129056.13, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2605-6', concept: 'Metrogas', category: 'Servicios', martin: 71215.69, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2605-7', concept: 'Personal', category: 'Servicios', martin: 0, anita: 110936, status: 'Pagado', obs: '' },
+              { id: '2605-8', concept: 'Expensas', category: 'Expensas', martin: 0, anita: 1021165.24, status: 'Pagado', obs: '' },
+              { id: '2605-9', concept: 'Seguro Auto', category: 'Seguros', martin: 168365, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2605-10', concept: 'Memorial Cuota 1/3', category: 'Cementerio / Memorial', martin: 0, anita: 527778, status: 'Pagado', obs: '' },
+              { id: '2605-11', concept: 'Gastos Sucesión', category: 'Legales / Otros', martin: 0, anita: 118700, status: 'Pagado', obs: '' }
+            ],
+            tc: { martinOnAnita: 42500, anitaOnMartin: 420840, note: '' },
+            carryover: 0,
+            carryoverNote: '',
+            settlementStatus: 'Acumulado al mes siguiente',
+            transferDate: '',
+            monthNote: 'Saldo a favor de Martín arrastrado a Junio'
+          },
+          '2026-06': {
+            id: '2026-06',
+            label: 'Junio 2026',
+            shortLabel: 'Jun-26',
+            expenses: [
+              { id: '2606-1', concept: 'Memorial - Servicio Cuota 2/3', category: 'Cementerio / Memorial', martin: 0, anita: 527778, status: 'Pagado', obs: '' },
+              { id: '2606-2', concept: 'Jardín de Paz - Expensa', category: 'Cementerio / Memorial', martin: 0, anita: 70800, status: 'Pagado', obs: '' },
+              { id: '2606-3', concept: 'Julia', category: 'Personal doméstico', martin: 0, anita: 247000, status: 'Pagado', obs: '' },
+              { id: '2606-4', concept: 'AySA', category: 'Servicios', martin: 73352, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2606-5', concept: 'Edesur', category: 'Servicios', martin: 25199, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2606-6', concept: 'Metrogas', category: 'Servicios', martin: 60721, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2606-7', concept: 'Seguro Auto', category: 'Seguros', martin: 179023, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2606-8', concept: 'Metrogas (pago duplicado)', category: 'Servicios', martin: 60721, anita: 0, status: 'Pagado', obs: 'Me apareció otra vez en Homebanking y pagué 2 veces, queda como crédito' },
+              { id: '2606-9', concept: 'Expensas', category: 'Expensas', martin: 0, anita: 1021165.24, status: 'Pagado', obs: '' }
+            ],
+            tc: { martinOnAnita: 42500, anitaOnMartin: 218164, note: '' },
+            carryover: 985461.99,
+            carryoverNote: 'Saldo a favor de Martín arrastrado de Mayo',
+            settlementStatus: 'Acumulado al mes siguiente',
+            transferDate: '',
+            monthNote: 'Saldo acumulado a Julio'
+          },
+          '2026-07': {
+            id: '2026-07',
+            label: 'Julio 2026',
+            shortLabel: 'Jul-26',
+            expenses: [
+              { id: '2607-1', concept: 'Memorial - Servicio Cuota 3/3', category: 'Cementerio / Memorial', martin: 0, anita: 527778, status: 'Pagado', obs: '' },
+              { id: '2607-2', concept: 'Jardín de Paz - Expensa', category: 'Cementerio / Memorial', martin: 0, anita: 70800, status: 'Pagado', obs: '' },
+              { id: '2607-3', concept: 'Julia', category: 'Personal doméstico', martin: 432000, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2607-4', concept: 'AySA', category: 'Servicios', martin: 77876, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2607-5', concept: 'Edesur', category: 'Servicios', martin: 31846, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2607-6', concept: 'Seguro', category: 'Seguros', martin: 179023, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2607-7', concept: 'Patentes', category: 'Impuestos', martin: 53027.92, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2607-8', concept: 'Expensas', category: 'Expensas', martin: 0, anita: 1021165.24, status: 'Pagado', obs: '' }
+            ],
+            tc: { martinOnAnita: 0, anitaOnMartin: 0, note: '' },
+            carryover: 427262.37,
+            carryoverNote: 'Saldo acumulado de Mayo + Junio',
+            settlementStatus: 'Transferido',
+            transferDate: '2026-07-31',
+            monthNote: ''
+          },
+          '2026-08': {
+            id: '2026-08',
+            label: 'Agosto 2026',
+            shortLabel: 'Ago-26',
+            expenses: [
+              { id: '2608-1', concept: 'Jardín de Paz - Expensa', category: 'Cementerio / Memorial', martin: 0, anita: 74350, status: 'Pagado', obs: '' },
+              { id: '2608-2', concept: 'Julia + cargas sociales', category: 'Personal doméstico', martin: 286781, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2608-3', concept: 'AySA', category: 'Servicios', martin: 80563, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2608-4', concept: 'Edesur', category: 'Servicios', martin: 22173.86, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2608-5', concept: 'Seguro', category: 'Seguros', martin: 174799, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2608-6', concept: 'Patentes', category: 'Impuestos', martin: 0, anita: 0, status: 'No aplica', obs: '' },
+              { id: '2608-7', concept: 'Personal', category: 'Servicios', martin: 58934, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2608-8', concept: 'Metrogas', category: 'Servicios', martin: 64205.30, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2608-9', concept: 'Expensas', category: 'Expensas', martin: 0, anita: 1040832.24, status: 'Pagado', obs: '' }
+            ],
+            tc: { martinOnAnita: 0, anitaOnMartin: 216863.92, note: '' },
+            carryover: 0,
+            carryoverNote: '',
+            settlementStatus: 'Transferido',
+            transferDate: '2026-08-31',
+            monthNote: ''
+          },
+          '2026-09': {
+            id: '2026-09',
+            label: 'Septiembre 2026',
+            shortLabel: 'Sep-26',
+            expenses: [
+              { id: '2609-1', concept: 'Jardín de Paz - Expensa', category: 'Cementerio / Memorial', martin: 0, anita: 74350, status: 'Pagado', obs: '' },
+              { id: '2609-2', concept: 'Julia + cargas sociales', category: 'Personal doméstico', martin: 283454.99, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2609-3', concept: 'AySA', category: 'Servicios', martin: 80657.98, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2609-4', concept: 'Edesur', category: 'Servicios', martin: 21798.82, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2609-5', concept: 'Seguro', category: 'Seguros', martin: 176602.70, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2609-6', concept: 'Patentes', category: 'Impuestos', martin: 79713, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2609-7', concept: 'Personal', category: 'Servicios', martin: 59555.99, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2609-8', concept: 'Metrogas', category: 'Servicios', martin: 63536.61, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2609-9', concept: 'Expensas', category: 'Expensas', martin: 0, anita: 1106931.24, status: 'Pagado', obs: '' }
+            ],
+            tc: { martinOnAnita: 0, anitaOnMartin: 268169, note: 'Incluido Cuota Teatro $67.800' },
+            carryover: 0,
+            carryoverNote: '',
+            settlementStatus: 'Transferido',
+            transferDate: '2026-09-30',
+            monthNote: ''
+          },
+          '2026-10': {
+            id: '2026-10',
+            label: 'Octubre 2026',
+            shortLabel: 'Oct-26',
+            expenses: [
+              { id: '2610-1', concept: 'Jardín de Paz - Expensa', category: 'Cementerio / Memorial', martin: 0, anita: 77350, status: 'Pagado', obs: '' },
+              { id: '2610-2', concept: 'Julia + cargas sociales', category: 'Personal doméstico', martin: 313687.78, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2610-3', concept: 'AySA', category: 'Servicios', martin: 87494.76, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2610-4', concept: 'Edesur', category: 'Servicios', martin: 25998, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2610-5', concept: 'Seguro', category: 'Seguros', martin: 170908.12, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2610-6', concept: 'Patentes', category: 'Impuestos', martin: 0, anita: 0, status: 'No aplica', obs: '' },
+              { id: '2610-7', concept: 'Personal', category: 'Servicios', martin: 123856.38, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2610-8', concept: 'Metrogas', category: 'Servicios', martin: 41639, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2610-9', concept: 'Expensas', category: 'Expensas', martin: 0, anita: 1139803.36, status: 'Pagado', obs: '' }
+            ],
+            tc: { martinOnAnita: 123366, anitaOnMartin: 295052.78, note: 'Incluido Cuota Teatro $67.800' },
+            carryover: 0,
+            carryoverNote: '',
+            settlementStatus: 'Transferido',
+            transferDate: '2026-10-31',
+            monthNote: ''
+          },
+          '2026-11': {
+            id: '2026-11',
+            label: 'Noviembre 2026',
+            shortLabel: 'Nov-26',
+            expenses: [
+              { id: '2611-1', concept: 'Jardín de Paz - Expensa', category: 'Cementerio / Memorial', martin: 0, anita: 77350, status: 'Pagado', obs: '' },
+              { id: '2611-2', concept: 'Julia + cargas sociales', category: 'Personal doméstico', martin: 312540.61, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2611-3', concept: 'AySA', category: 'Servicios', martin: 84361.06, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2611-4', concept: 'Edesur', category: 'Servicios', martin: 21266, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2611-5', concept: 'Seguro', category: 'Seguros', martin: 170908.12, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2611-6', concept: 'Patentes', category: 'Impuestos', martin: 0, anita: 0, status: 'No aplica', obs: '' },
+              { id: '2611-7', concept: 'Personal', category: 'Servicios', martin: 0, anita: 0, status: 'No aplica', obs: '' },
+              { id: '2611-8', concept: 'Metrogas', category: 'Servicios', martin: 41197.31, anita: 0, status: 'Pagado', obs: '' },
+              { id: '2611-9', concept: 'Expensas', category: 'Expensas', martin: 0, anita: 1177073, status: 'Pagado', obs: '' }
+            ],
+            tc: { martinOnAnita: 197582, anitaOnMartin: 229252, note: '' },
+            carryover: 0,
+            carryoverNote: '',
+            settlementStatus: 'Pendiente',
+            transferDate: '',
+            monthNote: ''
+          }
+        }
+      };
+    }
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL Y UTILIDADES DE FORMATO
+    // =========================================================================
     let appState = null;
     let activeTab = 'monthly';
-    let chartMode = 'stacked';
-    let historyChartInstance = null;
     let pendingConfirmCallback = null;
     let cloudSaveTimer = null;
-    let currentSyncState = 'loading'; // 'loading' | 'saving' | 'synced' | 'error'
-// ... existing code ... -->
+    let currentSyncState = 'local'; // 'loading' | 'saving' | 'synced' | 'local'
+
+    function round2(n) {
+      return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    }
+
+    function formatARS(amount) {
+      const val = Number(amount) || 0;
+      const abs = Math.abs(val);
+      const formatted = abs.toLocaleString('es-AR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      return (val < -0.004 ? '-$ ' : '$ ') + formatted;
+    }
+
+    function formatInputNumber(amount) {
+      const val = Number(amount) || 0;
+      if (Math.abs(val) < 0.001) return '';
+      return val.toLocaleString('es-AR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function parseARNumber(raw, allowNegative = false) {
+      if (typeof raw === 'number') return isNaN(raw) ? 0 : (allowNegative ? raw : Math.abs(raw));
+      let s = String(raw || '').trim();
+      if (!s) return 0;
+      const isNeg = allowNegative && s.startsWith('-');
+      s = s.replace(/[^\d.,]/g, '');
+      if (!s) return 0;
+
+      const lastComma = s.lastIndexOf(',');
+      const lastDot = s.lastIndexOf('.');
+      if (lastComma > lastDot) {
+        // Formato argentino: 1.234,56
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else if (lastDot > lastComma) {
+        // Si hay un solo punto y 3 dígitos después, puede ser separador de miles (ej: 77.350)
+        const parts = s.split('.');
+        if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3 && lastComma === -1)) {
+          s = s.replace(/\./g, '');
+        } else {
+          s = s.replace(/,/g, '');
+        }
+      }
+      const num = parseFloat(s);
+      if (isNaN(num)) return 0;
+      return round2(isNeg ? -Math.abs(num) : Math.abs(num));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getSortedMonthIds() {
+      if (!appState || !appState.months) return [];
+      return Object.keys(appState.months).sort();
+    }
+
+    function getActiveMonth() {
+      const ids = getSortedMonthIds();
+      if (ids.length === 0) {
+        appState = getInitialState();
+      }
+      if (!appState.months[appState.activeMonthId]) {
+        appState.activeMonthId = appState.months['2026-11']
+          ? '2026-11'
+          : getSortedMonthIds().slice(-1)[0];
+      }
+      return appState.months[appState.activeMonthId];
+    }
+
+    // Cálculo financiero exacto del mes (perspectiva Martín: + recibe de Anita, - transfiere a Anita)
+    function computeMonthTotals(month) {
+      let totalMartin = 0;
+      let totalAnita = 0;
+      const expenses = Array.isArray(month.expenses) ? month.expenses : [];
+
+      expenses.forEach(item => {
+        totalMartin += Number(item.martin) || 0;
+        totalAnita += Number(item.anita) || 0;
+      });
+
+      totalMartin = round2(totalMartin);
+      totalAnita = round2(totalAnita);
+      const totalShared = round2(totalMartin + totalAnita);
+      const halfEach = round2(totalShared / 2);
+
+      // Saldo Gastos Compartidos desde perspectiva Martín:
+      // Positivo => Martín pagó de más (Anita le debe a Martín)
+      // Negativo => Martín pagó de menos (Martín le debe a Anita)
+      const saldoSharedMartin = round2(totalMartin - halfEach);
+
+      const tcMartinOnAnita = round2(Number(month.tc?.martinOnAnita) || 0);
+      const tcAnitaOnMartin = round2(Number(month.tc?.anitaOnMartin) || 0);
+
+      // Neto TC desde perspectiva Martín: (+) Anita le debe a Martín, (-) Martín le debe a Anita
+      const netoTCMartin = round2(tcAnitaOnMartin - tcMartinOnAnita);
+
+      const carryover = round2(Number(month.carryover) || 0);
+
+      // Final desde perspectiva Martín:
+      // > 0 => Anita transfiere a Martín
+      // < 0 => Martín transfiere a Anita
+      const finalMartin = round2(saldoSharedMartin + netoTCMartin + carryover);
+
+      return {
+        totalMartin,
+        totalAnita,
+        totalShared,
+        halfEach,
+        saldoSharedMartin,
+        tcMartinOnAnita,
+        tcAnitaOnMartin,
+        netoTCMartin,
+        carryover,
+        finalMartin
+      };
+    }
+
     // =========================================================================
-    // 3. PERSISTENCIA EN LOCALSTORAGE, GOOGLE SHEETS Y MODO OSCURO
+    // 3. PERSISTENCIA LOCAL + SINCRONIZACIÓN ROBUSTA CON GOOGLE SHEETS
     // =========================================================================
     function setSyncStatus(status, customTime = null) {
       currentSyncState = status;
       const pill = document.getElementById('syncStatusPill');
       const dot = document.getElementById('syncStatusDot');
       const text = document.getElementById('syncStatusText');
+      const icons = document.querySelectorAll('.sync-icon');
+
+      icons.forEach(ic => {
+        if (status === 'loading' || status === 'saving') {
+          ic.classList.add('spin-anim');
+        } else {
+          ic.classList.remove('spin-anim');
+        }
+      });
+
       if (!pill || !dot || !text) return;
 
       const basePill = 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border transition cursor-pointer';
@@ -757,10 +1089,10 @@
       if (status === 'loading') {
         pill.className = `${basePill} bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800`;
         dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-pulse';
-        text.textContent = 'Cargando nube...';
+        text.textContent = 'Sincronizando...';
       } else if (status === 'saving') {
-        pill.className = `${basePill} bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800`;
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+        pill.className = `${basePill} bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800`;
+        dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-pulse';
         text.textContent = 'Guardando...';
       } else if (status === 'synced') {
         const now = customTime || new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
@@ -768,18 +1100,14 @@
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
         text.textContent = `Nube OK · ${now}`;
       } else {
-        pill.className = `${basePill} bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800 hover:bg-rose-100 dark:hover:bg-rose-900/60`;
-        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
-        text.textContent = 'Solo local (reintentar)';
+        pill.className = `${basePill} bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60`;
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        text.textContent = 'Modo local';
       }
     }
 
     function handleSyncPillClick() {
-      if (currentSyncState === 'error') {
-        guardarEnNube(appState);
-      } else {
-        manualSync();
-      }
+      manualSync();
     }
 
     function loadState() {
@@ -790,13 +1118,15 @@
           if (parsed && parsed.months && Object.keys(parsed.months).length > 0) {
             appState = parsed;
             if (!appState.months[appState.activeMonthId]) {
-              appState.activeMonthId = Object.keys(appState.months).sort().reverse()[0];
+              appState.activeMonthId = appState.months['2026-11']
+                ? '2026-11'
+                : Object.keys(appState.months).sort().slice(-1)[0];
             }
             return;
           }
         }
       } catch (err) {
-        console.error('Error al cargar localStorage:', err);
+        console.warn('No se pudo leer localStorage, cargando datos iniciales:', err);
       }
       appState = getInitialState();
       saveStateLocalOnly();
@@ -806,7 +1136,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (err) {
-        console.error('Error al guardar localStorage:', err);
+        console.warn('Error al guardar en localStorage:', err);
       }
     }
 
@@ -821,60 +1151,135 @@
       setSyncStatus('saving');
       if (cloudSaveTimer) clearTimeout(cloudSaveTimer);
       cloudSaveTimer = setTimeout(() => {
-        guardarEnNube(appState);
+        cloudSaveTimer = null;
+        guardarEnNube(appState, false);
       }, 800);
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, {
+          ...options,
+          redirect: 'follow',
+          signal: controller.signal
+        });
+        return res;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function normalizeCloudData(data) {
+      if (!data) return null;
+      // Caso 1: Objeto con { months: { ... } }
+      if (data.months && typeof data.months === 'object' && !Array.isArray(data.months) && Object.keys(data.months).length > 0) {
+        return {
+          activeMonthId: data.activeMonthId && data.months[data.activeMonthId]
+            ? data.activeMonthId
+            : (data.months['2026-11'] ? '2026-11' : Object.keys(data.months).sort().slice(-1)[0]),
+          months: data.months
+        };
+      }
+      // Caso 2: Array de meses [ { id: '2026-04', ... }, ... ]
+      if (Array.isArray(data) && data.length > 0) {
+        const monthsMap = {};
+        data.forEach(m => {
+          if (m && m.id) monthsMap[m.id] = m;
+        });
+        const keys = Object.keys(monthsMap).sort();
+        if (keys.length > 0) {
+          return {
+            activeMonthId: monthsMap['2026-11'] ? '2026-11' : keys[keys.length - 1],
+            months: monthsMap
+          };
+        }
+      }
+      // Caso 3: Objeto con { months: [ ... ] }
+      if (data.months && Array.isArray(data.months) && data.months.length > 0) {
+        return normalizeCloudData(data.months);
+      }
+      return null;
     }
 
     async function cargarDesdeNube(showFeedback = false) {
       setSyncStatus('loading');
       try {
-        const res = await fetch(APPS_SCRIPT_URL, { method: 'GET', cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
+        const res = await fetchWithTimeout(APPS_SCRIPT_URL, {
+          method: 'GET',
+          cache: 'no-store'
+        }, 8000);
 
-        if (data && data.empty) {
-          // Primera vez con la hoja DB_App vacía: subimos los 8 meses precargados
-          await guardarEnNube(appState);
-          if (showFeedback) showToast('Datos iniciales subidos a Google Sheets');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error('La respuesta de Apps Script no es JSON válido');
+        }
+
+        if (data && data.empty === true) {
+          // Hoja vacía: subimos automáticamente los 8 meses iniciales
+          const ok = await guardarEnNube(appState, false);
+          if (ok && showFeedback) {
+            showToast('Datos iniciales subidos a Google Sheets');
+          }
           return;
         }
 
-        if (data && data.months && Object.keys(data.months).length > 0) {
-          appState = data;
-          if (!appState.months[appState.activeMonthId]) {
-            appState.activeMonthId = Object.keys(appState.months).sort().reverse()[0];
-          }
+        const normalized = normalizeCloudData(data);
+        if (normalized) {
+          appState = normalized;
           saveStateLocalOnly();
           renderAll();
           setSyncStatus('synced');
-          if (showFeedback) showToast('Datos actualizados desde Google Sheets');
+          if (showFeedback) showToast('Datos sincronizados desde Google Sheets');
         } else {
-          setSyncStatus('synced');
+          // Si vino algo inesperado pero sin error, mantenemos datos locales
+          setSyncStatus('local');
+          if (showFeedback) showToast('Sin datos nuevos en la nube · Modo local');
         }
       } catch (err) {
-        console.error('Error al cargar desde Google Sheets:', err);
-        setSyncStatus('error');
-        if (showFeedback) showToast('No se pudo conectar con Google Sheets', true);
+        console.warn('No se pudo sincronizar con Google Sheets (Modo local):', err);
+        setSyncStatus('local');
+        if (showFeedback) {
+          showToast('Sin conexión con Google Sheets · Trabajando en Modo local', true);
+        }
       }
     }
 
-    async function guardarEnNube(data) {
+    async function guardarEnNube(data, showFeedback = false) {
       setSyncStatus('saving');
       try {
-        const res = await fetch(APPS_SCRIPT_URL, {
+        const res = await fetchWithTimeout(APPS_SCRIPT_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(data)
-        });
+        }, 8000);
+
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        const result = await res.json();
-        if (result && result.status === 'error') {
-          throw new Error(result.message || 'Error en Apps Script');
+        const rawText = await res.text();
+        try {
+          const result = JSON.parse(rawText);
+          if (result && result.status === 'error') {
+            throw new Error(result.message || 'Error en Apps Script');
+          }
+        } catch (e) {
+          if (e.message && e.message.includes('Apps Script')) throw e;
         }
+
         setSyncStatus('synced');
+        if (showFeedback) showToast('Cambios guardados en Google Sheets');
+        return true;
       } catch (err) {
-        console.error('Error al guardar en Google Sheets:', err);
-        setSyncStatus('error');
+        console.warn('No se pudo guardar en Google Sheets (Modo local):', err);
+        setSyncStatus('local');
+        if (showFeedback) {
+          showToast('Guardado en dispositivo · Sin conexión a Google Sheets', true);
+        }
+        return false;
       }
     }
 
@@ -882,21 +1287,901 @@
       if (cloudSaveTimer) {
         clearTimeout(cloudSaveTimer);
         cloudSaveTimer = null;
-        await guardarEnNube(appState);
-        showToast('Cambios guardados en Google Sheets');
+        await guardarEnNube(appState, true);
       } else {
         await cargarDesdeNube(true);
       }
     }
-// ... existing code ... -->
+
     // =========================================================================
-    // 10. INICIALIZACIÓN
+    // 4. MODO OSCURO Y PESTAÑAS
+    // =========================================================================
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      try {
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      } catch (e) {}
+      if (activeTab === 'history') renderSVGChart();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const vMonthly = document.getElementById('viewMonthly');
+      const vHistory = document.getElementById('viewHistory');
+      const bMonthly = document.getElementById('tabBtnMonthly');
+      const bHistory = document.getElementById('tabBtnHistory');
+
+      const activeClasses = 'bg-slate-900 dark:bg-blue-600 text-white shadow-sm';
+      const inactiveClasses = 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+
+      if (tab === 'monthly') {
+        vMonthly.classList.remove('hidden');
+        vHistory.classList.add('hidden');
+        bMonthly.className = `inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition ${activeClasses}`;
+        bHistory.className = `inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition ${inactiveClasses}`;
+      } else {
+        vMonthly.classList.add('hidden');
+        vHistory.classList.remove('hidden');
+        bMonthly.className = `inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition ${inactiveClasses}`;
+        bHistory.className = `inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl transition ${activeClasses}`;
+        renderHistoryView();
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO PRINCIPAL
+    // =========================================================================
+    function renderAll() {
+      renderMonthSelector();
+      renderExpensesList();
+      renderTCAndSettlementInputs();
+      updateDynamicNumbers();
+      switchTab(activeTab);
+    }
+
+    function renderMonthSelector() {
+      const select = document.getElementById('monthSelector');
+      const badge = document.getElementById('historyCountBadge');
+      const ids = getSortedMonthIds().reverse(); // Más reciente primero
+      const active = getActiveMonth();
+
+      if (badge) badge.textContent = ids.length;
+      if (!select) return;
+
+      select.innerHTML = ids.map(id => {
+        const m = appState.months[id];
+        return `<option value="${escapeHtml(id)}" ${id === active.id ? 'selected' : ''}>${escapeHtml(m.label)}</option>`;
+      }).join('');
+      select.value = active.id;
+    }
+
+    function selectMonth(monthId) {
+      if (!appState.months[monthId]) return;
+      appState.activeMonthId = monthId;
+      saveStateLocalOnly();
+      renderExpensesList();
+      renderTCAndSettlementInputs();
+      updateDynamicNumbers();
+      if (activeTab === 'history') switchTab('monthly');
+    }
+
+    function getStatusBadgeClasses(status) {
+      if (status === 'Pagado') {
+        return 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800';
+      }
+      if (status === 'Pendiente') {
+        return 'bg-amber-100 dark:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800';
+      }
+      return 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700';
+    }
+
+    function renderExpensesList() {
+      const month = getActiveMonth();
+      const tbody = document.getElementById('expensesTableBody');
+      const mobList = document.getElementById('expensesMobileList');
+
+      if (!month.expenses || month.expenses.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400 text-sm">No hay gastos cargados este mes. Hacé clic en "Agregar gasto".</td></tr>`;
+        mobList.innerHTML = `<div class="p-6 text-center text-slate-400 text-sm">No hay gastos cargados este mes.</div>`;
+        return;
+      }
+
+      const trashSvg = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`;
+
+      // Desktop rows
+      tbody.innerHTML = month.expenses.map((item, idx) => {
+        const rowTotal = round2((Number(item.martin) || 0) + (Number(item.anita) || 0));
+        const catOptions = CATEGORIES.map(c =>
+          `<option value="${escapeHtml(c)}" ${c === item.category ? 'selected' : ''}>${escapeHtml(c)}</option>`
+        ).join('');
+
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-4">
+              <input type="text" value="${escapeHtml(item.concept)}" placeholder="Concepto..."
+                oninput="updateExpenseField(${idx}, 'concept', this.value)"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-transparent hover:bg-white dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-blue-500 font-medium text-slate-800 dark:text-slate-100 focus:outline-none" />
+            </td>
+            <td class="py-2.5 px-2.5">
+              <select onchange="updateExpenseField(${idx}, 'category', this.value)"
+                class="w-full px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                ${catOptions}
+              </select>
+            </td>
+            <td class="py-2.5 px-2.5">
+              <input type="text" inputmode="decimal" value="${formatInputNumber(item.martin)}" placeholder="0,00"
+                oninput="updateExpenseAmount(${idx}, 'martin', this.value)"
+                onblur="formatInputOnBlur(this)"
+                onfocus="this.select()"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 focus:bg-white dark:focus:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-blue-500 text-right font-semibold tabular-nums text-blue-700 dark:text-blue-400 focus:outline-none" />
+            </td>
+            <td class="py-2.5 px-2.5">
+              <input type="text" inputmode="decimal" value="${formatInputNumber(item.anita)}" placeholder="0,00"
+                oninput="updateExpenseAmount(${idx}, 'anita', this.value)"
+                onblur="formatInputOnBlur(this)"
+                onfocus="this.select()"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 focus:bg-white dark:focus:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:border-emerald-500 text-right font-semibold tabular-nums text-emerald-700 dark:text-emerald-400 focus:outline-none" />
+            </td>
+            <td id="rowTotal-${idx}" class="py-2.5 px-2.5 text-right font-bold tabular-nums text-slate-700 dark:text-slate-200 whitespace-nowrap">
+              ${formatARS(rowTotal)}
+            </td>
+            <td class="py-2.5 px-2.5 text-center">
+              <button onclick="cycleExpenseStatus(${idx})" title="Clic para cambiar estado"
+                class="px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${getStatusBadgeClasses(item.status)}">
+                ${escapeHtml(item.status)}
+              </button>
+            </td>
+            <td class="py-2.5 px-2.5">
+              <input type="text" value="${escapeHtml(item.obs || '')}" placeholder="Obs..."
+                oninput="updateExpenseField(${idx}, 'obs', this.value)"
+                class="w-full px-2 py-1.5 rounded-lg bg-transparent hover:bg-white dark:hover:bg-slate-800 focus:bg-white dark:focus:bg-slate-900 border border-transparent focus:border-blue-500 text-xs text-slate-500 dark:text-slate-400 focus:outline-none" />
+            </td>
+            <td class="py-2.5 px-2 text-center">
+              <button onclick="deleteExpenseRow(${idx})" title="Eliminar gasto"
+                class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition">
+                ${trashSvg}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Mobile cards
+      mobList.innerHTML = month.expenses.map((item, idx) => {
+        const rowTotal = round2((Number(item.martin) || 0) + (Number(item.anita) || 0));
+        const catOptions = CATEGORIES.map(c =>
+          `<option value="${escapeHtml(c)}" ${c === item.category ? 'selected' : ''}>${escapeHtml(c)}</option>`
+        ).join('');
+
+        return `
+          <div class="p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <input type="text" value="${escapeHtml(item.concept)}" placeholder="Concepto..."
+                oninput="updateExpenseField(${idx}, 'concept', this.value)"
+                class="flex-1 font-bold text-sm bg-transparent border-b border-transparent focus:border-blue-500 focus:outline-none text-slate-900 dark:text-white" />
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="cycleExpenseStatus(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${getStatusBadgeClasses(item.status)}">
+                  ${escapeHtml(item.status)}
+                </button>
+                <button onclick="deleteExpenseRow(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600">
+                  ${trashSvg}
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-blue-600 dark:text-blue-400 mb-1">Pagó Martín ($)</label>
+                <input type="text" inputmode="decimal" value="${formatInputNumber(item.martin)}" placeholder="0,00"
+                  oninput="updateExpenseAmount(${idx}, 'martin', this.value)"
+                  onblur="formatInputOnBlur(this)"
+                  onfocus="this.select()"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-right font-bold text-sm tabular-nums text-blue-700 dark:text-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mb-1">Pagó Anita ($)</label>
+                <input type="text" inputmode="decimal" value="${formatInputNumber(item.anita)}" placeholder="0,00"
+                  oninput="updateExpenseAmount(${idx}, 'anita', this.value)"
+                  onblur="formatInputOnBlur(this)"
+                  onfocus="this.select()"
+                  class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-right font-bold text-sm tabular-nums text-emerald-700 dark:text-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <select onchange="updateExpenseField(${idx}, 'category', this.value)"
+                class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium focus:outline-none">
+                ${catOptions}
+              </select>
+              <span class="font-bold tabular-nums text-slate-600 dark:text-slate-300">Total: <span id="mobRowTotal-${idx}">${formatARS(rowTotal)}</span></span>
+            </div>
+
+            <input type="text" value="${escapeHtml(item.obs || '')}" placeholder="Observaciones (opcional)..."
+              oninput="updateExpenseField(${idx}, 'obs', this.value)"
+              class="w-full px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-300 focus:outline-none" />
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTCAndSettlementInputs() {
+      const month = getActiveMonth();
+      document.getElementById('tcMartinEnAnita').value = formatInputNumber(month.tc?.martinOnAnita || 0);
+      document.getElementById('tcAnitaEnMartin').value = formatInputNumber(month.tc?.anitaOnMartin || 0);
+      document.getElementById('tcNoteInput').value = month.tc?.note || '';
+
+      const co = Number(month.carryover) || 0;
+      document.getElementById('carryoverInput').value = Math.abs(co) < 0.001 ? '' : (co < 0 ? '-' : '') + formatInputNumber(Math.abs(co));
+      document.getElementById('carryoverNoteInput').value = month.carryoverNote || '';
+
+      document.getElementById('settlementStatusSelect').value = month.settlementStatus || 'Pendiente';
+      document.getElementById('transferDateInput').value = month.transferDate || '';
+      document.getElementById('monthNoteInput').value = month.monthNote || '';
+    }
+
+    function updateDynamicNumbers() {
+      const month = getActiveMonth();
+      const t = computeMonthTotals(month);
+
+      // KPI 1 & 2
+      document.getElementById('kpiTotalShared').textContent = formatARS(t.totalShared);
+      document.getElementById('kpiTotalSharedSub').textContent = `Martín ${formatARS(t.totalMartin)} · Anita ${formatARS(t.totalAnita)}`;
+      document.getElementById('kpiHalfEach').textContent = formatARS(t.halfEach);
+
+      let saldoSharedLabel = 'Gastos equilibrados';
+      if (t.saldoSharedMartin > 0.004) {
+        saldoSharedLabel = `Anita debe a Martín ${formatARS(t.saldoSharedMartin)}`;
+      } else if (t.saldoSharedMartin < -0.004) {
+        saldoSharedLabel = `Martín debe a Anita ${formatARS(Math.abs(t.saldoSharedMartin))}`;
+      }
+      document.getElementById('kpiSaldoSharedSub').textContent = saldoSharedLabel;
+
+      // KPI 3: Neto TC
+      document.getElementById('kpiNetoTC').textContent = formatARS(Math.abs(t.netoTCMartin));
+      let tcLabel = 'Tarjetas equilibradas';
+      if (t.netoTCMartin > 0.004) {
+        tcLabel = 'A favor de Martín (Anita debe)';
+      } else if (t.netoTCMartin < -0.004) {
+        tcLabel = 'A favor de Anita (Martín debe)';
+      }
+      document.getElementById('kpiNetoTCSub').textContent = tcLabel;
+
+      // Banner TC
+      document.getElementById('tcNetBannerText').textContent =
+        t.netoTCMartin > 0.004 ? 'Neto tarjetas a favor de Martín' :
+        t.netoTCMartin < -0.004 ? 'Neto tarjetas a favor de Anita' :
+        'Neto tarjetas equilibrado';
+      document.getElementById('tcNetBannerAmount').textContent =
+        (t.netoTCMartin > 0.004 ? '+' : t.netoTCMartin < -0.004 ? '-' : '') + formatARS(Math.abs(t.netoTCMartin));
+
+      // Footer tabla Desktop & Mobile
+      const count = month.expenses.length;
+      document.getElementById('footCountItems').textContent = `(${count} ${count === 1 ? 'ítem' : 'ítems'})`;
+      document.getElementById('footTotalMartin').textContent = formatARS(t.totalMartin);
+      document.getElementById('footTotalAnita').textContent = formatARS(t.totalAnita);
+      document.getElementById('footTotalShared').textContent = formatARS(t.totalShared);
+      document.getElementById('footHalfEach').textContent = formatARS(t.halfEach);
+      document.getElementById('footSaldoSharedBadge').textContent = `Saldo: ${saldoSharedLabel}`;
+
+      document.getElementById('mobTotalMartin').textContent = formatARS(t.totalMartin);
+      document.getElementById('mobTotalAnita').textContent = formatARS(t.totalAnita);
+      document.getElementById('mobTotalShared').textContent = formatARS(t.totalShared);
+      document.getElementById('mobHalfEach').textContent = formatARS(t.halfEach);
+      document.getElementById('mobSaldoShared').textContent = saldoSharedLabel;
+
+      // Sección 3: Desglose paso a paso
+      const stepSharedEl = document.getElementById('stepSharedAmount');
+      stepSharedEl.textContent = (t.saldoSharedMartin > 0.004 ? '+' : '') + formatARS(t.saldoSharedMartin);
+      stepSharedEl.className = `font-bold tabular-nums text-base whitespace-nowrap ${
+        t.saldoSharedMartin > 0.004 ? 'text-emerald-600 dark:text-emerald-400' :
+        t.saldoSharedMartin < -0.004 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-600 dark:text-slate-300'
+      }`;
+      document.getElementById('stepSharedDesc').textContent = saldoSharedLabel;
+
+      document.getElementById('stepTcMartinAmount').textContent = '-' + formatARS(t.tcMartinOnAnita);
+      document.getElementById('stepTcAnitaAmount').textContent = '+' + formatARS(t.tcAnitaOnMartin);
+
+      // Resultado Final & KPI 4
+      let whoText = 'Cuentas saldadas';
+      if (t.finalMartin > 0.004) {
+        whoText = 'Anita transfiere a Martín';
+      } else if (t.finalMartin < -0.004) {
+        whoText = 'Martín transfiere a Anita';
+      }
+      const absFinal = formatARS(Math.abs(t.finalMartin));
+
+      document.getElementById('finalResultWho').textContent = whoText;
+      document.getElementById('finalResultAmount').textContent = absFinal;
+      document.getElementById('finalResultAmount').className = `text-2xl sm:text-3xl font-extrabold tabular-nums ${
+        t.finalMartin > 0.004 ? 'text-emerald-600 dark:text-emerald-400' :
+        t.finalMartin < -0.004 ? 'text-blue-600 dark:text-blue-400' : 'text-slate-500'
+      }`;
+
+      document.getElementById('kpiVerdictWho').textContent = whoText;
+      document.getElementById('kpiVerdictAmount').textContent = absFinal;
+
+      const status = month.settlementStatus || 'Pendiente';
+      const pill = document.getElementById('kpiStatusPill');
+      pill.textContent = status;
+      if (status === 'Transferido') {
+        pill.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-400/20 text-emerald-200 border border-emerald-400/30';
+      } else if (status === 'Acumulado al mes siguiente') {
+        pill.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-blue-400/20 text-blue-200 border border-blue-400/30';
+      } else {
+        pill.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-200 border border-amber-400/30';
+      }
+
+      document.getElementById('kpiVerdictCarryover').textContent =
+        Math.abs(t.carryover) > 0.004
+          ? `Incluye arrastre: ${(t.carryover > 0 ? '+' : '') + formatARS(t.carryover)}`
+          : 'Sin saldo arrastrado';
+    }
+
+    // =========================================================================
+    // 6. EDICIÓN INLINE DE GASTOS, TARJETAS Y LIQUIDACIÓN
+    // =========================================================================
+    function updateExpenseField(idx, field, value) {
+      const month = getActiveMonth();
+      if (!month.expenses[idx]) return;
+      month.expenses[idx][field] = value;
+      saveState(true);
+    }
+
+    function updateExpenseAmount(idx, who, rawValue) {
+      const month = getActiveMonth();
+      if (!month.expenses[idx]) return;
+      const val = parseARNumber(rawValue, false);
+      month.expenses[idx][who] = val;
+
+      // Si se carga un importe mayor a 0 y estaba en "No aplica", pasar a "Pagado"
+      if (val > 0 && month.expenses[idx].status === 'No aplica') {
+        month.expenses[idx].status = 'Pagado';
+        renderExpensesList();
+      } else {
+        const rowTotal = round2((Number(month.expenses[idx].martin) || 0) + (Number(month.expenses[idx].anita) || 0));
+        const rtEl = document.getElementById(`rowTotal-${idx}`);
+        const mrtEl = document.getElementById(`mobRowTotal-${idx}`);
+        if (rtEl) rtEl.textContent = formatARS(rowTotal);
+        if (mrtEl) mrtEl.textContent = formatARS(rowTotal);
+      }
+
+      updateDynamicNumbers();
+      saveState(true);
+    }
+
+    function formatInputOnBlur(input) {
+      const val = parseARNumber(input.value, false);
+      input.value = formatInputNumber(val);
+    }
+
+    function formatSignedInputOnBlur(input) {
+      const val = parseARNumber(input.value, true);
+      input.value = Math.abs(val) < 0.001 ? '' : (val < 0 ? '-' : '') + formatInputNumber(Math.abs(val));
+    }
+
+    function cycleExpenseStatus(idx) {
+      const month = getActiveMonth();
+      if (!month.expenses[idx]) return;
+      const order = ['Pagado', 'Pendiente', 'No aplica'];
+      const cur = order.indexOf(month.expenses[idx].status);
+      month.expenses[idx].status = order[(cur + 1) % order.length];
+      renderExpensesList();
+      saveState(true);
+    }
+
+    function addExpenseRow() {
+      const month = getActiveMonth();
+      month.expenses.push({
+        id: 'exp-' + Date.now(),
+        concept: '',
+        category: 'Servicios',
+        martin: 0,
+        anita: 0,
+        status: 'Pendiente',
+        obs: ''
+      });
+      renderExpensesList();
+      updateDynamicNumbers();
+      saveState(true);
+    }
+
+    function deleteExpenseRow(idx) {
+      const month = getActiveMonth();
+      if (!month.expenses[idx]) return;
+      const name = month.expenses[idx].concept || 'este gasto';
+      openConfirmModal(
+        'Eliminar gasto',
+        `¿Seguro que querés eliminar "${name}" de ${month.label}?`,
+        () => {
+          month.expenses.splice(idx, 1);
+          renderExpensesList();
+          updateDynamicNumbers();
+          saveState(true);
+          showToast('Gasto eliminado');
+        }
+      );
+    }
+
+    function handleTCInput(field, rawValue) {
+      const month = getActiveMonth();
+      if (!month.tc) month.tc = { martinOnAnita: 0, anitaOnMartin: 0, note: '' };
+      month.tc[field] = parseARNumber(rawValue, false);
+      updateDynamicNumbers();
+      saveState(true);
+    }
+
+    function handleTCNote(val) {
+      const month = getActiveMonth();
+      if (!month.tc) month.tc = { martinOnAnita: 0, anitaOnMartin: 0, note: '' };
+      month.tc.note = val;
+      saveState(true);
+    }
+
+    function handleCarryoverInput(rawValue) {
+      const month = getActiveMonth();
+      month.carryover = parseARNumber(rawValue, true);
+      updateDynamicNumbers();
+      saveState(true);
+    }
+
+    function handleCarryoverNote(val) {
+      const month = getActiveMonth();
+      month.carryoverNote = val;
+      saveState(true);
+    }
+
+    function handleSettlementStatusChange(val) {
+      const month = getActiveMonth();
+      month.settlementStatus = val;
+      if (val === 'Transferido' && !month.transferDate) {
+        const today = new Date().toISOString().slice(0, 10);
+        month.transferDate = today;
+        document.getElementById('transferDateInput').value = today;
+      }
+      updateDynamicNumbers();
+      saveState(true);
+    }
+
+    function handleTransferDateChange(val) {
+      const month = getActiveMonth();
+      month.transferDate = val;
+      saveState(true);
+    }
+
+    function handleMonthNoteChange(val) {
+      const month = getActiveMonth();
+      month.monthNote = val;
+      saveState(true);
+    }
+
+    // =========================================================================
+    // 7. NUEVO MES Y COPIAR PARA WHATSAPP
+    // =========================================================================
+    function openNewMonthModal() {
+      const modal = document.getElementById('newMonthModal');
+      const errEl = document.getElementById('newMonthError');
+      errEl.classList.add('hidden');
+
+      // Sugerir el mes siguiente al último registrado
+      const lastId = getSortedMonthIds().slice(-1)[0] || '2026-11';
+      let [y, m] = lastId.split('-').map(Number);
+      m += 1;
+      if (m > 12) { m = 1; y += 1; }
+      document.getElementById('newMonthSelect').value = String(m).padStart(2, '0');
+      document.getElementById('newYearInput').value = y;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeNewMonthModal() {
+      const modal = document.getElementById('newMonthModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function createNewMonth() {
+      const m = document.getElementById('newMonthSelect').value;
+      const y = String(document.getElementById('newYearInput').value || '').trim();
+      const errEl = document.getElementById('newMonthError');
+
+      if (!/^\d{4}$/.test(y)) {
+        errEl.textContent = 'Ingresá un año válido de 4 dígitos.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const id = `${y}-${m}`;
+      if (appState.months[id]) {
+        errEl.textContent = `El mes ${MONTH_NAMES[m]} ${y} ya existe.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const cloneHabitual = document.getElementById('cloneHabitualCheckbox').checked;
+      const expenses = cloneHabitual
+        ? HABITUAL_ITEMS.map((item, i) => ({
+            id: `${id}-${i + 1}`,
+            concept: item.concept,
+            category: item.category,
+            martin: 0,
+            anita: 0,
+            status: 'Pendiente',
+            obs: ''
+          }))
+        : [];
+
+      appState.months[id] = {
+        id,
+        label: `${MONTH_NAMES[m]} ${y}`,
+        shortLabel: `${MONTH_SHORT[m]}-${y.slice(-2)}`,
+        expenses,
+        tc: { martinOnAnita: 0, anitaOnMartin: 0, note: '' },
+        carryover: 0,
+        carryoverNote: '',
+        settlementStatus: 'Pendiente',
+        transferDate: '',
+        monthNote: ''
+      };
+
+      appState.activeMonthId = id;
+      closeNewMonthModal();
+      renderAll();
+      saveState(true);
+      showToast(`Mes ${MONTH_NAMES[m]} ${y} creado`);
+    }
+
+    function copyWhatsAppSummary() {
+      const month = getActiveMonth();
+      const t = computeMonthTotals(month);
+
+      const lines = [
+        `*Gastos Compartidos & Tarjetas - ${month.label}*`,
+        `────────────────────`,
+        `*1. Gastos Compartidos (50/50)*`,
+        `• Pagó Martín: ${formatARS(t.totalMartin)}`,
+        `• Pagó Anita: ${formatARS(t.totalAnita)}`,
+        `• Total Compartido: ${formatARS(t.totalShared)} (50% c/u: ${formatARS(t.halfEach)})`,
+        `• Saldo Compartido: ${
+          t.saldoSharedMartin > 0.004 ? `Anita debe ${formatARS(t.saldoSharedMartin)}` :
+          t.saldoSharedMartin < -0.004 ? `Martín debe ${formatARS(Math.abs(t.saldoSharedMartin))}` :
+          'Equilibrado'
+        }`,
+        ``,
+        `*2. Extensiones de Tarjetas (100%)*`,
+        `• Martín en TC Anita: ${formatARS(t.tcMartinOnAnita)}`,
+        `• Anita en TC Martín: ${formatARS(t.tcAnitaOnMartin)}`,
+        ...(month.tc?.note ? [`• Nota TC: ${month.tc.note}`] : []),
+        ...(Math.abs(t.carryover) > 0.004 ? [``, `*3. Saldo Arrastrado:* ${(t.carryover > 0 ? '+' : '') + formatARS(t.carryover)}${month.carryoverNote ? ` (${month.carryoverNote})` : ''}`] : []),
+        ``,
+        `*LIQUIDACIÓN FINAL:*`,
+        t.finalMartin > 0.004
+          ? `👉 *Anita transfiere a Martín: ${formatARS(t.finalMartin)}*`
+          : t.finalMartin < -0.004
+          ? `👉 *Martín transfiere a Anita: ${formatARS(Math.abs(t.finalMartin))}*`
+          : `✅ *Cuentas saldadas ($ 0,00)*`,
+        `Estado: ${month.settlementStatus || 'Pendiente'}`
+      ];
+
+      const text = lines.join('\n');
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Resumen copiado para WhatsApp');
+      } catch (err) {
+        showToast('No se pudo copiar al portapapeles', true);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 8. PESTAÑA HISTÓRICO, GRÁFICO SVG NATIVO Y RESPALDO JSON
+    // =========================================================================
+    function renderHistoryView() {
+      const ids = getSortedMonthIds();
+      let sumTotal = 0;
+      let sumMartin = 0;
+      let sumAnita = 0;
+
+      const rowsData = ids.map(id => {
+        const m = appState.months[id];
+        const t = computeMonthTotals(m);
+        sumTotal += t.totalShared;
+        sumMartin += t.totalMartin;
+        sumAnita += t.totalAnita;
+        return { month: m, totals: t };
+      });
+
+      const count = rowsData.length || 1;
+      const avg = sumTotal / count;
+      const martinPct = sumTotal > 0 ? Math.round((sumMartin / sumTotal) * 100) : 0;
+      const anitaPct = sumTotal > 0 ? 100 - martinPct : 0;
+
+      document.getElementById('histKpiTotal').textContent = formatARS(sumTotal);
+      document.getElementById('histKpiMonthsCount').textContent = `En ${rowsData.length} ${rowsData.length === 1 ? 'mes registrado' : 'meses registrados'}`;
+      document.getElementById('histKpiAvg').textContent = formatARS(avg);
+      document.getElementById('histKpiAvgHalf').textContent = `50% promedio: ${formatARS(avg / 2)}`;
+      document.getElementById('histKpiMartin').textContent = formatARS(sumMartin);
+      document.getElementById('histKpiMartinPct').textContent = `${martinPct}% del total compartido`;
+      document.getElementById('histKpiAnita').textContent = formatARS(sumAnita);
+      document.getElementById('histKpiAnitaPct').textContent = `${anitaPct}% del total compartido`;
+
+      // Tabla histórica (más reciente arriba)
+      const tbody = document.getElementById('historyTableBody');
+      const trashSvg = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`;
+
+      tbody.innerHTML = [...rowsData].reverse().map(({ month, totals: t }) => {
+        const who =
+          t.finalMartin > 0.004 ? 'Anita → Martín' :
+          t.finalMartin < -0.004 ? 'Martín → Anita' : 'Saldado';
+
+        const statusBadge =
+          month.settlementStatus === 'Transferido'
+            ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+            : month.settlementStatus === 'Acumulado al mes siguiente'
+            ? 'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300'
+            : 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300';
+
+        return `
+          <tr onclick="selectMonth('${escapeHtml(month.id)}')" class="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition">
+            <td class="py-3 px-4 font-bold text-slate-900 dark:text-white whitespace-nowrap">${escapeHtml(month.label)}</td>
+            <td class="py-3 px-3 text-right tabular-nums text-blue-700 dark:text-blue-400 font-semibold whitespace-nowrap">${formatARS(t.totalMartin)}</td>
+            <td class="py-3 px-3 text-right tabular-nums text-emerald-700 dark:text-emerald-400 font-semibold whitespace-nowrap">${formatARS(t.totalAnita)}</td>
+            <td class="py-3 px-3 text-right tabular-nums font-bold text-slate-900 dark:text-white whitespace-nowrap">${formatARS(t.totalShared)}</td>
+            <td class="py-3 px-3 text-right tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">${formatARS(t.halfEach)}</td>
+            <td class="py-3 px-3 text-right tabular-nums whitespace-nowrap ${t.netoTCMartin > 0 ? 'text-emerald-600 dark:text-emerald-400' : t.netoTCMartin < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'}">
+              ${(t.netoTCMartin > 0 ? '+' : '') + formatARS(t.netoTCMartin)}
+            </td>
+            <td class="py-3 px-3 text-right tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
+              ${Math.abs(t.carryover) > 0.004 ? formatARS(t.carryover) : '—'}
+            </td>
+            <td class="py-3 px-3 text-right tabular-nums font-extrabold text-slate-900 dark:text-white whitespace-nowrap">${formatARS(Math.abs(t.finalMartin))}</td>
+            <td class="py-3 px-3 font-semibold text-xs whitespace-nowrap">${who}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold ${statusBadge}">${escapeHtml(month.settlementStatus || 'Pendiente')}</span>
+            </td>
+            <td class="py-3 px-3 text-center" onclick="event.stopPropagation()">
+              <button onclick="deleteMonth('${escapeHtml(month.id)}')" title="Eliminar mes" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition">
+                ${trashSvg}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      renderSVGChart(rowsData);
+    }
+
+    function renderSVGChart(rowsDataArg = null) {
+      const container = document.getElementById('svgChartContainer');
+      const tooltip = document.getElementById('chartTooltip');
+      if (!container) return;
+
+      const rowsData = rowsDataArg || getSortedMonthIds().map(id => ({
+        month: appState.months[id],
+        totals: computeMonthTotals(appState.months[id])
+      }));
+
+      if (rowsData.length === 0) {
+        container.innerHTML = `<div class="py-10 text-center text-slate-400 text-sm">No hay datos para graficar.</div>`;
+        return;
+      }
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const axisColor = isDark ? '#334155' : '#e2e8f0';
+      const textColor = isDark ? '#94a3b8' : '#64748b';
+
+      const width = Math.max(640, rowsData.length * 82);
+      const height = 270;
+      const padLeft = 72;
+      const padRight = 24;
+      const padTop = 24;
+      const padBottom = 38;
+      const chartW = width - padLeft - padRight;
+      const chartH = height - padTop - padBottom;
+
+      const maxVal = Math.max(...rowsData.map(r => r.totals.totalShared), 100000);
+      const niceMax = Math.ceil(maxVal / 500000) * 500000;
+
+      // Líneas horizontales (4 niveles)
+      let gridSvg = '';
+      for (let i = 0; i <= 4; i++) {
+        const val = (niceMax / 4) * i;
+        const y = padTop + chartH - (val / niceMax) * chartH;
+        const label = val >= 1000000 ? `$${(val / 1000000).toFixed(1)}M` : `$${Math.round(val / 1000)}k`;
+        gridSvg += `
+          <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="${axisColor}" stroke-dasharray="${i === 0 ? '' : '4 4'}" stroke-width="1" />
+          <text x="${padLeft - 10}" y="${y + 4}" text-anchor="end" fill="${textColor}" font-size="11" font-weight="500">${label}</text>
+        `;
+      }
+
+      const slotW = chartW / rowsData.length;
+      const barW = Math.min(44, slotW * 0.56);
+
+      let barsSvg = '';
+      rowsData.forEach(({ month, totals: t }, i) => {
+        const cx = padLeft + slotW * i + slotW / 2;
+        const x = cx - barW / 2;
+
+        const hMartin = (t.totalMartin / niceMax) * chartH;
+        const hAnita = (t.totalAnita / niceMax) * chartH;
+
+        const yMartin = padTop + chartH - hMartin;
+        const yAnita = yMartin - hAnita;
+
+        barsSvg += `
+          <g class="cursor-pointer group" onclick="selectMonth('${escapeHtml(month.id)}')"
+             onmouseenter="showChartDetail('${escapeHtml(month.id)}')"
+             ontouchstart="showChartDetail('${escapeHtml(month.id)}')">
+            <rect x="${x - 6}" y="${padTop}" width="${barW + 12}" height="${chartH}" fill="transparent" />
+            <!-- Barra Martín (abajo) -->
+            <rect x="${x}" y="${yMartin}" width="${barW}" height="${Math.max(0, hMartin)}" rx="3" fill="#2563eb" class="transition-opacity group-hover:opacity-85" />
+            <!-- Barra Anita (arriba) -->
+            <rect x="${x}" y="${yAnita}" width="${barW}" height="${Math.max(0, hAnita)}" rx="3" fill="#10b981" class="transition-opacity group-hover:opacity-85" />
+            <!-- Etiqueta Mes -->
+            <text x="${cx}" y="${height - 12}" text-anchor="middle" fill="${textColor}" font-size="11" font-weight="600">${escapeHtml(month.shortLabel || month.id)}</text>
+          </g>
+        `;
+      });
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto min-w-[540px]" role="img" aria-label="Evolución mensual de Gastos Compartidos">
+          ${gridSvg}
+          ${barsSvg}
+        </svg>
+      `;
+
+      // Mostrar detalle del último mes por defecto
+      if (tooltip && rowsData.length > 0) {
+        showChartDetail(rowsData[rowsData.length - 1].month.id);
+      }
+    }
+
+    function showChartDetail(monthId) {
+      const month = appState.months[monthId];
+      const tooltip = document.getElementById('chartTooltip');
+      if (!month || !tooltip) return;
+      const t = computeMonthTotals(month);
+      tooltip.classList.remove('hidden');
+      tooltip.innerHTML = `
+        <span class="font-bold text-slate-900 dark:text-white">${escapeHtml(month.label)}</span>
+        <span class="text-blue-700 dark:text-blue-400 font-semibold tabular-nums">Martín: ${formatARS(t.totalMartin)}</span>
+        <span class="text-emerald-700 dark:text-emerald-400 font-semibold tabular-nums">Anita: ${formatARS(t.totalAnita)}</span>
+        <span class="font-extrabold text-slate-900 dark:text-white tabular-nums">Total: ${formatARS(t.totalShared)}</span>
+      `;
+    }
+
+    function deleteMonth(monthId) {
+      const ids = getSortedMonthIds();
+      if (ids.length <= 1) {
+        showToast('Debe quedar al menos un mes en la aplicación', true);
+        return;
+      }
+      const m = appState.months[monthId];
+      openConfirmModal(
+        'Eliminar mes completo',
+        `¿Seguro que querés eliminar ${m.label} y todos sus gastos?`,
+        () => {
+          delete appState.months[monthId];
+          if (appState.activeMonthId === monthId) {
+            appState.activeMonthId = getSortedMonthIds().slice(-1)[0];
+          }
+          renderAll();
+          saveState(true);
+          showToast(`Mes ${m.label} eliminado`);
+        }
+      );
+    }
+
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `gastos_compartidos_respaldo_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON descargado');
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const normalized = normalizeCloudData(parsed);
+          if (!normalized) throw new Error('Formato inválido');
+          appState = normalized;
+          renderAll();
+          saveState(true);
+          showToast('Datos importados correctamente');
+        } catch (err) {
+          showToast('El archivo JSON no tiene un formato válido', true);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmRestoreInitialData() {
+      openConfirmModal(
+        'Restaurar datos iniciales',
+        'Se volverán a cargar los 8 meses originales (Abril 2026 a Noviembre 2026). ¿Deseás continuar?',
+        () => {
+          appState = getInitialState();
+          renderAll();
+          saveState(true);
+          showToast('Datos iniciales restaurados');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 9. MODALES Y TOAST
+    // =========================================================================
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmCallback = null;
+    }
+
+    document.getElementById('confirmActionBtn').addEventListener('click', () => {
+      if (typeof pendingConfirmCallback === 'function') {
+        pendingConfirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    function showToast(message, isError = false) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast-enter px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold text-white flex items-center gap-2 ${
+        isError ? 'bg-rose-600' : 'bg-slate-900 dark:bg-emerald-600'
+      }`;
+      toast.textContent = message;
+      container.innerHTML = '';
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.remove();
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 10. INICIALIZACIÓN INMEDIATA (RENDER PRIMERO, NUBE DESPUÉS)
     // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       initTheme();
       loadState();
-      renderAll();
-      cargarDesdeNube(false);
+      renderAll(); // Render inmediato con los 8 meses precargados (Noviembre 2026 por defecto)
+      cargarDesdeNube(false); // Sincronización en segundo plano con timeout de 8s
     });
   </script>
 </body>
